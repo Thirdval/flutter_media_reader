@@ -55,8 +55,10 @@ class _MediaReaderRailState() extends State<MediaReaderRail> {
     if (!mounted || !_scroll.hasClients) return;
     final position = _scroll.position;
     if (!position.hasViewportDimension) return;
+    // Where the list stands to show the file with the list's own room
+    // above it, and with the room below it (the system bar's too).
     final top = widget.index * MediaReaderRail._extent;
-    final bottom = top + MediaReaderRail._extent;
+    final bottom = top + MediaReaderRail._extent + _padding(context).vertical;
     final shown = position.pixels;
     final to = switch (bottom - position.viewportDimension) {
       _ when top < shown => top,
@@ -75,6 +77,14 @@ class _MediaReaderRailState() extends State<MediaReaderRail> {
     );
   }
 
+  /// The list's room: 12 at each end, and the system bar under the
+  /// rail where the layout lets the list run under it, so the last file
+  /// scrolls clear of it.
+  static EdgeInsets _padding(BuildContext context) => EdgeInsets.only(
+    top: 12,
+    bottom: 12 + MediaQuery.paddingOf(context).bottom,
+  );
+
   @override
   Widget build(BuildContext context) {
     final chrome = widget.chrome;
@@ -87,7 +97,7 @@ class _MediaReaderRailState() extends State<MediaReaderRail> {
         width: MediaReaderRail.width,
         child: ListView.builder(
           controller: _scroll,
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: _padding(context),
           itemExtent: MediaReaderRail._extent,
           itemCount: count,
           itemBuilder: (context, index) {

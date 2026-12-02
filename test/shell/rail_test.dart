@@ -199,6 +199,84 @@ void main() {
       expect(find.byType(MediaReaderRail), findsNothing);
     });
 
+    group('keeps the safe area', () {
+      /// A phone on its side: the status bar above, a cutout at the left,
+      /// the gesture bar under it.
+      void onItsSide(WidgetTester tester) {
+        wide(tester);
+        tester.view.padding = const FakeViewPadding(
+          left: 40,
+          top: 24,
+          bottom: 20,
+        );
+        addTearDown(tester.view.resetPadding);
+      }
+
+      testWidgets('the status bar above it and the cutout at its start, '
+          'and the reader beside it keeps the start no twice', (tester) async {
+        onItsSide(tester);
+        await pumpReader(tester, items: pictures(), engines: engines);
+
+        final rail = tester.getRect(find.byType(MediaReaderRail));
+        expect(rail.left, 40);
+        expect(rail.top, 24);
+        expect(rail.width, 104);
+        expect(tester.getTopLeft(tile('a.jpg')).dy, greaterThanOrEqualTo(36));
+        expect(tester.getTopLeft(find.byType(PageView)).dx, 144);
+        final page = tester.element(find.byType(PageView));
+        expect(MediaQuery.paddingOf(page).left, 0);
+        expect(MediaQuery.paddingOf(page).top, 24);
+      });
+
+      testWidgets('the last file scrolls clear of the bar under it', (
+        tester,
+      ) async {
+        onItsSide(tester);
+        final items = [for (var i = 0; i < 40; i++) item('$i.jpg')];
+        await pumpReader(
+          tester,
+          items: items,
+          initialIndex: 39,
+          engines: engines,
+        );
+        await tester.pump();
+
+        expect(tester.getRect(tile('39.jpg')).bottom, lessThan(800 - 20));
+      });
+
+      testWidgets('the reader takes the start back as the rail goes', (
+        tester,
+      ) async {
+        onItsSide(tester);
+        await pumpReader(tester, items: pictures(), engines: engines);
+
+        await tester.tapAt(const Offset(600, 400));
+        await tester.pumpAndSettle();
+
+        expect(tester.getTopLeft(find.byType(PageView)).dx, 0);
+        final page = tester.element(find.byType(PageView));
+        expect(MediaQuery.paddingOf(page).left, 40);
+      });
+
+      testWidgets('at the end right to left', (tester) async {
+        onItsSide(tester);
+        tester.view.padding = const FakeViewPadding(right: 40, top: 24);
+        await pumpReader(
+          tester,
+          items: pictures(),
+          engines: engines,
+          textDirection: TextDirection.rtl,
+        );
+
+        final rail = tester.getRect(find.byType(MediaReaderRail));
+        expect(rail.right, 1200 - 40);
+        expect(rail.top, 24);
+        expect(tester.getTopRight(find.byType(PageView)).dx, 1200 - 144);
+        final page = tester.element(find.byType(PageView));
+        expect(MediaQuery.paddingOf(page).right, 0);
+      });
+    });
+
     testWidgets('stands at the end right to left', (tester) async {
       wide(tester);
       await pumpReader(

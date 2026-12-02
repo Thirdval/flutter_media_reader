@@ -71,15 +71,11 @@ class const MediaReaderLayout({
           if (rail == null || constraints.maxWidth < chrome.railFromWidth) {
             return reader;
           }
-          return Row(
-            children: [
-              _RailShown(
-                visible: chromeVisible,
-                dismissing: dismissing,
-                child: rail,
-              ),
-              Expanded(child: reader),
-            ],
+          return _RailBeside(
+            visible: chromeVisible,
+            dismissing: dismissing,
+            rail: rail,
+            reader: reader,
           );
         },
       ),
@@ -87,45 +83,83 @@ class const MediaReaderLayout({
   );
 }
 
-/// The rail comes and goes with the chrome, and fades with a dismissing
-/// drag as the chrome does.
-class const _RailShown({
+/// The rail beside the reader. It comes and goes with the chrome, and
+/// fades with a dismissing drag as the chrome does.
+///
+/// The rail takes the window's start edge, so it keeps the safe area
+/// there: the status bar above it, a display cutout or a system bar at
+/// its start (a phone on its side), the system bar under it as its
+/// list's own room. The room it keeps at the start is the reader's no
+/// longer while it stands, so the reader beside it is told none there
+/// (its slots and pages would keep it twice); as the rail goes, the
+/// reader takes that room back with it.
+class const _RailBeside({
   required final ValueListenable<bool> visible,
   required final ValueListenable<double> dismissing,
-  required final Widget child,
+  required final Widget rail,
+  required final Widget reader,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: visible,
-    builder: (context, visible, child) {
-      final shown = visible || MediaQuery.accessibleNavigationOf(context);
-      return TweenAnimationBuilder<double>(
-        tween: Tween(end: shown ? 1 : 0),
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 150),
-        builder: (context, shown, child) => Offstage(
-          offstage: shown == 0,
-          child: SizedBox(
-            width: MediaReaderRail.width * shown,
-            child: ClipRect(
-              child: OverflowBox(
-                minWidth: MediaReaderRail.width,
-                maxWidth: MediaReaderRail.width,
-                alignment: AlignmentDirectional.centerEnd,
-                child: child,
-              ),
-            ),
-          ),
-        ),
-        child: child,
-      );
-    },
-    child: ValueListenableBuilder(
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final ltr = Directionality.of(context) == TextDirection.ltr;
+    final start = ltr ? media.padding.left : media.padding.right;
+    final width = MediaReaderRail.width + start;
+    final kept = ValueListenableBuilder(
       valueListenable: dismissing,
       builder: (context, dismissing, child) =>
           Opacity(opacity: 1 - dismissing, child: child),
-      child: child,
-    ),
-  );
+      child: SafeArea(
+        left: ltr,
+        right: !ltr,
+        // The list scrolls under the system bar at the bottom, and keeps
+        // its room at the end of the list (MediaReaderRail).
+        bottom: false,
+        child: rail,
+      ),
+    );
+    return ValueListenableBuilder(
+      valueListenable: visible,
+      builder: (context, visible, _) {
+        final shown = visible || MediaQuery.accessibleNavigationOf(context);
+        return TweenAnimationBuilder<double>(
+          tween: Tween(end: shown ? 1 : 0),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
+          builder: (context, shown, _) {
+            final left = start * (1 - shown);
+            return Row(
+              children: [
+                Offstage(
+                  offstage: shown == 0,
+                  child: SizedBox(
+                    width: width * shown,
+                    child: ClipRect(
+                      child: OverflowBox(
+                        minWidth: width,
+                        maxWidth: width,
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: kept,
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: MediaQuery(
+                    data: media.copyWith(
+                      padding: ltr
+                          ? media.padding.copyWith(left: left)
+                          : media.padding.copyWith(right: left),
+                    ),
+                    child: reader,
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
 }

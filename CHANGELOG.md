@@ -1,3 +1,16 @@
+## Unreleased
+
+- The rail keeps the safe area. On a phone on its side the rail stood
+  under the status bar (the clock sat on the first file) and under a
+  display cutout at its start. It now starts below the status bar,
+  takes the cutout or system bar at its start as its own room (it
+  grows by it), and its list scrolls clear of the system bar under it.
+  The reader beside it is told no room at the start while the rail
+  stands, so the chrome's slots and a page are not pushed in twice;
+  as the rail goes with the chrome, the reader takes that room back.
+- The rail brings a file into view with the list's room below it: the
+  last file no longer stops under the list's end padding.
+
 ## 1.1.2 — 2026-11-07
 
 - A document's search count names the match on show: it read "0 of 3"
