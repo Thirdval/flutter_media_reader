@@ -1,4 +1,4 @@
-## Unreleased
+## 1.1.3
 
 - The rail keeps the safe area. On a phone on its side the rail stood
   under the status bar (the clock sat on the first file) and under a
