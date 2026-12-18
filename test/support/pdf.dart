@@ -21,7 +21,11 @@ Directory setUpPdfium() {
   Pdfrx.pdfiumModulePath ??= Directory('build/native_assets')
       .listSync(recursive: true)
       .whereType<File>()
-      .firstWhere((file) => file.path.contains('pdfium'))
+      // PDFium itself, not pdfrx's gate library beside it (pdfrx 2.7+).
+      .firstWhere((file) {
+        final name = file.uri.pathSegments.last;
+        return name.contains('pdfium') && !name.contains('gate');
+      })
       .absolute
       .path;
   return kept;

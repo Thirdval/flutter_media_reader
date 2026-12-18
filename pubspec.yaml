@@ -33,7 +33,7 @@ dependencies:
   just_audio: ^0.10.5
   # PDF (MR5): pdfrx, on PDFium, on every platform. The engine reads a
   # remote file by ranges itself and hands pdfrx the bytes.
-  pdfrx: ^2.6.5
+  pdfrx: ^2.12.1
   # Markdown (MR12): rendered by flutter_markdown_plus; links go to the
   # host, and images are never fetched.
   flutter_markdown_plus: ^1.0.12
