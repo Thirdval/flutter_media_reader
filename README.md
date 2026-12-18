@@ -552,7 +552,12 @@ platform.
   up to 8 times. While a page fits the width, a drag
   sideways goes between files; magnified, it moves the page. A drag
   down is the pages' own, so a PDF is closed with the close button or
-  Esc.
+  Esc. A fling glides on, and the ends give, as in the platform's own
+  lists: they bounce on iOS and macOS and stretch a little on Android.
+- **Drawn for the screen.** A page at the width-fitting size is drawn
+  with the pixels the screen shows of it (that size times the device
+  pixel ratio), never more than `pdfrx`'s 200 dpi and never less than
+  72. Magnified past it, the part on screen is drawn sharp.
 - **Where it is.** The status says "3 of 300". `state.document` gives
   your controls the page on screen and the count, `goToPage`, a page
   drawn small for a strip (`thumbnail`), the search, and the

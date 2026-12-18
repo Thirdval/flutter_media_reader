@@ -1,3 +1,24 @@
+## Unreleased
+
+- A document scrolls as the platform's own lists do. `pdfrx`'s
+  default brought a fling to rest at once: the page dropped to about a
+  third of the finger's speed and stopped after a fifth of the way a
+  list on iOS goes, so a long document took five or six flicks. The
+  viewer now takes the platform's scroll physics
+  (`PdfViewerParams.getScrollPhysics`): a fling glides on, and the
+  ends bounce on iOS and macOS and stretch a little on Android. A
+  page fitted to its width still does not slide sideways under a
+  slanted fling, and a drag sideways still goes between files.
+- A page at rest is drawn with the pixels the screen shows of it: its
+  width-fitting size times the device pixel ratio, between 72 dpi and
+  `pdfrx`'s 200 dpi. Before, every page was drawn at 200 dpi, about
+  twice what a phone shows of a page at its width, which kept the one
+  PDFium worker busy longer before each page appeared, and took the
+  memory for it. Magnified past that size, the part on screen is
+  still drawn sharp.
+- Needs `pdfrx` 2.12.1 or later (was 2.6.5): 2.6.6 fixed the view
+  being pulled back after a jump with scroll physics on.
+
 ## 1.1.3
 
 - The rail keeps the safe area. On a phone on its side the rail stood

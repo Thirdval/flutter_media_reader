@@ -19,6 +19,7 @@ import '../../shell/plain_widgets.dart';
 import '../../shell/text_menu.dart';
 import 'pdf_document.dart';
 import 'pdf_engine.dart';
+import 'pdf_render_scale.dart';
 import 'pdf_source.dart';
 
 /// The PDF engine's widget.
@@ -51,6 +52,10 @@ class _MediaReaderPdfViewState() extends State<MediaReaderPdfView> {
   double _topInset = 0;
   double _bottomInset = 0;
   bool _reduceMotion = false;
+  double _pixelRatio = 1;
+
+  /// A page at rest is drawn with the pixels the screen shows of it.
+  late final _renderScale = mediaReaderPdfRendering(() => _pixelRatio);
 
   MediaReaderPage get _page => widget.page;
 
@@ -326,6 +331,7 @@ class _MediaReaderPdfViewState() extends State<MediaReaderPdfView> {
     _topInset = safe.top + chrome.contentInsets.top;
     _bottomInset = safe.bottom + chrome.contentInsets.bottom;
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _pixelRatio = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         _viewWidth = constraints.maxWidth;
@@ -346,6 +352,11 @@ class _MediaReaderPdfViewState() extends State<MediaReaderPdfView> {
         sizeDelegateProvider: PdfViewerSizeDelegateProviderSmart(
           maxScale: widget.engine.maxScale,
         ),
+        getPageRenderingScale: _renderScale,
+        // A fling glides on, and the ends give, as in the platform's own
+        // lists: pdfrx's default brings a fling to rest at a third of the
+        // finger's speed, after a fifth of the way.
+        scrollPhysics: PdfViewerParams.getScrollPhysics(context),
         textSelectionParams: const PdfTextSelectionParams(),
         linkHandlerParams: PdfLinkHandlerParams(
           onLinkTap: _onLink,
