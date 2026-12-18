@@ -1,4 +1,4 @@
-## Unreleased
+## 1.1.4
 
 - A document scrolls as the platform's own lists do. `pdfrx`'s
   default brought a fling to rest at once: the page dropped to about a
