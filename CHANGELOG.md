@@ -1,3 +1,10 @@
+## 1.1.5
+
+- The status bar reads over the reader's own ground: light icons on
+  its black, in a light app too. The reader set no style, so the
+  host's page beneath it decided, and a light app's dark time and
+  signal vanished on the black (only the battery showed).
+
 ## 1.1.4
 
 - A document scrolls as the platform's own lists do. `pdfrx`'s

@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../engine/media_reader_engines.dart';
@@ -50,15 +51,25 @@ Future<void> showMediaReader(
         onLink: onLink,
         onDismissed: () => unawaited(Navigator.of(context).maybePop()),
       );
-      return switch (liveItems) {
-        null => view(items),
-        final live => ValueListenableBuilder(
-          valueListenable: live,
-          builder: (context, items, _) => view(items),
-        ),
-      };
+      // The status bar over the reader's own ground, not the host's page
+      // beneath: light icons on the black reader in a light app too.
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: _barsOver(chrome.background),
+        child: switch (liveItems) {
+          null => view(items),
+          final live => ValueListenableBuilder(
+            valueListenable: live,
+            builder: (context, items, _) => view(items),
+          ),
+        },
+      );
     },
     transitionsBuilder: (context, animation, _, child) =>
         FadeTransition(opacity: animation, child: child),
   ),
 );
+
+/// Status-bar icons that read on [ground]: light on a dark one.
+SystemUiOverlayStyle _barsOver(Color ground) => ground.computeLuminance() < 0.5
+    ? SystemUiOverlayStyle.light
+    : SystemUiOverlayStyle.dark;

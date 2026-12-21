@@ -51,6 +51,22 @@ void main() {
   }
 
   group('showMediaReader', () {
+    testWidgets('the status bar reads light over the black reader, '
+        'whatever the host app says under it', (tester) async {
+      final host = await pumpHost(tester);
+      unawaited(showMediaReader(host, items: [item('a.glb')]));
+      await tester.pumpAndSettle();
+      final regions = tester.widgetList<AnnotatedRegion<SystemUiOverlayStyle>>(
+        find.byWidgetPredicate(
+          (w) => w is AnnotatedRegion<SystemUiOverlayStyle>,
+        ),
+      );
+      expect(regions, isNotEmpty);
+      final style = regions.last.value;
+      expect(style.statusBarIconBrightness, Brightness.light);
+      expect(style.statusBarBrightness, Brightness.dark);
+    });
+
     testWidgets('follows the items as the host changes them', (tester) async {
       final host = await pumpHost(tester);
       final live = ValueNotifier([item('a.glb'), item('b.glb')]);
